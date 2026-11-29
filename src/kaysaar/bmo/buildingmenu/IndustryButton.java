@@ -133,7 +133,7 @@ public class IndustryButton extends CustomButton {
             return "Variable";
         }
 
-        return "" + (int) spec.getBuildTime();
+        return "" + (int) BuildingMenuMisc.getSpecBuildTime(spec, market);
     }
 
     public String getCostStr(IndustrySpecAPI spec,MarketAPI market) {

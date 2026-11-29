@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.*;
 
 public class BuildingMenuMisc {
+    public static final String TAG_HIDE_UNAVAILABLE_UPGRADES = "bmo_hide_unavailable_upgrades";
     public static HashMap<String,String>types = new HashMap<>();
     static {
         types.put("unique","Unique");
@@ -423,7 +424,7 @@ public class BuildingMenuMisc {
         for (String s : path) {
             Industry ind = Global.getSettings().getIndustrySpec(s).getNewPluginInstance(market);
             money.one += BmoListener.getIndustryConstructionPrice(ind, upgrade);
-            money.two += ind.getBuildTime();
+            money.two += BmoListener.getIndustryConstructionTime(ind, market, upgrade);
             upgrade = true;
         }
         return money;
@@ -664,11 +665,15 @@ public class BuildingMenuMisc {
 
     // Sort by Build Time (Days)
     public static void sortDropDownButtonsByDays(ArrayList<DropDownButton> buttons, final boolean ascending) {
+        Map<DropDownButton, Float> days = new HashMap<>();
+        for (DropDownButton button : buttons) {
+            days.put(button, calculateBuildTime(button));
+        }
         Collections.sort(buttons, new Comparator<DropDownButton>() {
             @Override
             public int compare(DropDownButton button1, DropDownButton button2) {
-                float days1 = calculateBuildTime(button1);
-                float days2 = calculateBuildTime(button2);
+                float days1 = days.get(button1);
+                float days2 = days.get(button2);
                 return ascending ? Float.compare(days1, days2) : Float.compare(days2, days1);
             }
         });
@@ -700,18 +705,23 @@ public class BuildingMenuMisc {
     }
 
     private static float calculateBuildTime(DropDownButton button) {
+        IndustryDropDownButton industryButton = (IndustryDropDownButton) button;
         if (button.droppableMode) {
-            ArrayList<IndustrySpecAPI> subSpecs = ((IndustryDropDownButton) button).subSpecs;
+            ArrayList<IndustrySpecAPI> subSpecs = industryButton.subSpecs;
             if (subSpecs != null && !subSpecs.isEmpty()) {
                 float totalBuildTime = 0;
                 for (IndustrySpecAPI spec : subSpecs) {
-                    totalBuildTime += spec.getBuildTime();
+                    totalBuildTime += getSpecBuildTime(spec, industryButton.market);
                 }
                 return totalBuildTime / subSpecs.size();
             }
         }
-        IndustrySpecAPI mainSpec = ((IndustryDropDownButton) button).mainSpec;
-        return mainSpec != null ? mainSpec.getBuildTime() : 0;
+        IndustrySpecAPI mainSpec = industryButton.mainSpec;
+        return mainSpec != null ? getSpecBuildTime(mainSpec, industryButton.market) : 0;
+    }
+
+    static float getSpecBuildTime(IndustrySpecAPI spec, MarketAPI market) {
+        return BmoListener.getIndustryConstructionTime(spec.getNewPluginInstance(market), market, false);
     }
 
     private static float calculateCost(DropDownButton button,MarketAPI market) {
@@ -784,6 +794,14 @@ public class BuildingMenuMisc {
             }
         }
         return children;
+    }
+
+    public static ArrayList<String> getShownUpgradeChildren(Industry parent) {
+        ArrayList<String> shown = new ArrayList<>(getUpgradeChildren(parent.getSpec().getId()));
+        if (parent.getSpec().hasTag(TAG_HIDE_UNAVAILABLE_UPGRADES)) {
+            shown.removeIf(id -> !Global.getSettings().getIndustrySpec(id).getNewPluginInstance(parent.getMarket()).isAvailableToBuild());
+        }
+        return shown;
     }
 
     public static Set<String> getItemsForIndustry(String industry, boolean ignoreUpgrades) {

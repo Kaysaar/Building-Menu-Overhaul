@@ -11,4 +11,12 @@ public interface BuildingMenuListener {
     default void modifyIndustryConstructionPrice(Industry indInstance, MarketAPI market, boolean isForUpgrade, MutableStat price) {
 
     }
+
+    default float getIndustryConstructionSpeedBonus(Industry ind, MarketAPI market, boolean isForUpgrade) {
+        return 0f;
+    }
+
+    default void modifyIndustryConstructionTime(Industry ind, MarketAPI market, boolean isForUpgrade, MutableStat days) {
+
+    }
 }

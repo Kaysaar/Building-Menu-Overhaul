@@ -28,5 +28,15 @@ public class BmoListener {
         return Math.max(0, (int) price.getModifiedValue());
     }
 
+    public static float getIndustryConstructionTime(Industry ind, MarketAPI market, boolean isForUpgrade) {
+        MutableStat days = new MutableStat(ind.getBuildTime());
+        float speed = 1f;
+        for (BuildingMenuListener listener : Global.getSector().getListenerManager().getListeners(BuildingMenuListener.class)) {
+            listener.modifyIndustryConstructionTime(ind, market, isForUpgrade, days);
+            speed += listener.getIndustryConstructionSpeedBonus(ind, market, isForUpgrade);
+        }
+        return days.getModifiedValue() / speed;
+    }
+
 }
 

@@ -98,7 +98,7 @@ public class BMOUpgradeButtonsListener implements IndustryOptionProvider {
     @Override
     public void optionSelected(IndustryOptionData opt, DialogCreatorUI ui) {
         if (opt.id == AOTD_VOK_UPGRADE) {
-            CustomDialogDelegate delegate = new UpgradeListUI(opt.ind,new ArrayList<>( BuildingMenuMisc.getUpgradeChildren(opt.ind.getId())));
+            CustomDialogDelegate delegate = new UpgradeListUI(opt.ind, BuildingMenuMisc.getShownUpgradeChildren(opt.ind));
             ui.showDialog(UpgradeListUI.WIDTH, UpgradeListUI.HEIGHT, delegate);
 
         }
@@ -182,26 +182,15 @@ public class BMOUpgradeButtonsListener implements IndustryOptionProvider {
             upgradeForIndustryRepo.put(indsSpec.getId(),upgrades);
         }
     }
-    public IndustryOptionData validateUpgradeOption(Industry ind){
-
-        if(!BuildingMenuMisc.getUpgradeChildren(ind.getSpec().getId()).isEmpty()){
-            boolean canShow = false;
-            for (String s :BuildingMenuMisc.getUpgradeChildren(ind.getSpec().getId())) {
-
-                MarketAPI marketAPI = ind.getMarket();
-                Industry upgrdInd = Global.getSettings().getIndustrySpec(s).getNewPluginInstance(marketAPI);
-                if(upgrdInd.isAvailableToBuild()||(upgrdInd.showWhenUnavailable()&&!upgrdInd.isAvailableToBuild())){
-                    canShow = AdditionalReqManager.getInstance().doesMetReq(upgrdInd.getId(), marketAPI);
-
-                }
-                marketAPI.removeIndustry(upgrdInd.getId(), null, false);
-            }
-            if(canShow){
+    public IndustryOptionData validateUpgradeOption(Industry ind) {
+        MarketAPI market = ind.getMarket();
+        for (String id : BuildingMenuMisc.getShownUpgradeChildren(ind)) {
+            Industry upgrade = Global.getSettings().getIndustrySpec(id).getNewPluginInstance(market);
+            if ((upgrade.isAvailableToBuild() || upgrade.showWhenUnavailable()) && AdditionalReqManager.getInstance().doesMetReq(id, market)) {
                 IndustryOptionData opt = new IndustryOptionData("Choose Upgrade", AOTD_VOK_UPGRADE, ind, this);
                 opt.color = new Color(203, 127, 3, 255);
                 return opt;
             }
-
         }
         return null;
     }
