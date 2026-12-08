@@ -1,12 +1,12 @@
 {
-    "masterVersionFile":"https://raw.githubusercontent.com/Kaysaar/BMO/refs/heads/master/bmo.version",
+    "masterVersionFile":"https://raw.githubusercontent.com/Kaysaar/Building-Menu-Overhaul/refs/heads/master/bmo.version",
     "modName":"Building Menu Overhaul",
-    "directDownloadURL":"https://drive.google.com/uc?export=download&id=1hY3xhIno6RAOaBmg7GlN-tyC15qwZc2c",
-    "modThreadId":31308,
+    "directDownloadURL":"https://github.com/Kaysaar/Building-Menu-Overhaul/releases/latest/download/Building.Menu.Overhaul.zip",
+    "modThreadId":26307,
     "modVersion":
     {
         "major":2,
         "minor":2,
-        "patch":0
-     }
+        "patch":1
+    }
 }
